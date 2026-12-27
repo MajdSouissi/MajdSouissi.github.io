@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Majd Souissi, AI engineer</title>
+<meta name="description" content="Portfolio of Majd Souissi, AI engineer: LLM agents, explainable AI, and production machine learning.">
+<meta property="og:type" content="website"><meta property="og:title" content="Majd Souissi, AI engineer"><meta property="og:description" content="Portfolio of Majd Souissi, AI engineer: LLM agents, explainable AI, and production machine learning.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* Night lab: near-black with a green cast, white words, one signal green. He has his own side; words never cross it. */
+:root{color-scheme:dark;--bg:#080c0e;--panel:#10171a;--line:#24312f;--ink:#edf4f1;--dim:#9fb0ab;--sig:#5cf2ac;--deep:#0d2a20;--side:34vw}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}html{scroll-padding-top:92px}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.62 "Space Grotesk","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-weight:500;line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+img{max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.28em;text-decoration-color:var(--sig)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--sig);outline-offset:4px;border-radius:4px}
+[hidden]{display:none!important}
+.go,.alt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:8px;font-weight:600;text-decoration:none}
+.go{background:var(--sig);color:#04130c}.go:hover{background:#8bf8c6}
+.alt{border:1.5px solid #3b4d49}.alt:hover{border-color:var(--sig)}
+.ln{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:var(--sig);text-underline-offset:.32em}
+#stage{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#load{position:fixed;left:0;bottom:0;height:3px;width:0;background:var(--sig);transition:width .2s;z-index:9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-view="home">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<style>
+#home{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:40px 5vw;width:50vw}
+#home h1{font-size:clamp(52px,8.2vw,136px);line-height:.94;letter-spacing:-.055em;margin-left:-.04em}
+#home h1 span{display:block}
+#home h2{font-size:clamp(24px,2.5vw,40px);color:var(--sig);margin:26px 0 14px}
+#home p{font-size:clamp(17px,1.3vw,20px);color:var(--dim);max-width:30em}
+#home .row{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 14px}
+#home ul{display:flex;flex-wrap:wrap;gap:0 26px}
+@media(max-aspect-ratio:1/1){
+ #home{width:auto;justify-content:flex-start;padding:calc(50svh + 6px) max(5vw,20px) 26px}
+ #home h1{font-size:clamp(40px,12vw,84px)}#home h1 span{display:inline}#home h2{margin:12px 0 8px}#home .row{margin:20px 0 8px}
+ body[data-view=home] #stage{height:50svh;inset:0 0 auto}
+}
+</style>
+<main id="home">
+ <h1><span>Majd</span> <span>Souissi</span></h1>
+ <h2>AI engineer</h2>
+ <p>I build AI agents that test and repair their own work, and models that can explain their decisions.</p>
+ <div class="row"><button class="go" id="enter">Check my portfolio</button><button class="alt" id="cvopen">Read my CV</button></div>
+ <ul><li><a class="ln" href="https://github.com/MajdSouissi">GitHub</a></li><li><a class="ln" href="https://www.linkedin.com/in/majd-souissi">LinkedIn</a></li><li><a class="ln" href="mailto:majdsouissi625@gmail.com">majdsouissi625@gmail.com</a></li></ul>
+</main>
+
+<style>
+#bar{position:fixed;inset:0 0 auto;height:68px;z-index:5;background:#080c0efa;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:26px;padding:0 4vw}
+#bar>a{flex:none;font-weight:600;text-decoration:none;font-size:18px;white-space:nowrap}
+#menu{display:flex;gap:4px 22px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+#menu a{flex:none;display:flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none;font-size:16px}#menu a:hover,#menu [aria-current]{color:var(--ink)}#menu [aria-current]{box-shadow:0 -2px 0 var(--sig) inset}
+#bar .t{display:flex;gap:8px;flex:none}#bar .t button{min-height:42px;padding:0 16px;border-radius:8px;border:1.5px solid #3b4d49;font-size:15px;font-weight:500;white-space:nowrap}#bar .t button:hover,#bar .t .on{border-color:var(--sig);color:var(--sig)}
+#work,#one{margin-left:var(--side);padding:68px 5vw 60px 3vw;max-width:1180px}
+@media(max-aspect-ratio:1/1){
+ html{scroll-padding-top:calc(112px + 27svh)}
+ #bar{height:104px;flex-wrap:wrap;gap:0 12px;padding:6px max(4vw,16px);align-content:center;justify-content:space-between}#menu{order:3;width:100%;margin:0}
+ #bar .t button{min-height:40px;padding:0 12px}
+ body[data-view=work] #stage,body[data-view=one] #stage{inset:104px 0 auto;height:27svh;background:var(--bg);z-index:4;border-bottom:1px solid var(--line)}
+ #work,#one{margin:0;padding:calc(104px + 27svh) max(4vw,16px) 40px}
+}
+</style>
+<header id="bar" hidden><a href="#home">Majd Souissi</a><nav id="menu" aria-label="Portfolio sections"></nav><div class="t"><button id="tour">Play tour</button><button id="sound" aria-pressed="true">Sound on</button></div></header>
+
+<style>
+section{padding:clamp(48px,9vh,104px) 0 0}
+#work h2{font-size:clamp(38px,4.6vw,72px);margin-bottom:clamp(20px,2.6vw,38px)}
+h3{font-size:clamp(22px,2vw,30px);line-height:1.15}
+.say{max-width:64ch;color:var(--dim);margin:14px 0 16px}.say p+p{margin-top:12px}
+.say.lead{font-size:clamp(18px,1.45vw,21px)}
+.say span{transition:color .25s}.say .on{color:var(--sig)}
+.hear{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid #3b4d49;font-weight:500}
+.hear::before{content:"";border:solid transparent;border-width:6px 0 6px 10px;border-left-color:var(--sig)}.hear.on::before{border:0;width:10px;height:10px;background:var(--sig)}.hear:hover,.hear.on{border-color:var(--sig)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;margin-top:40px}.facts dt{color:var(--dim);font-size:15px}.facts dd{font-size:clamp(18px,1.5vw,22px);line-height:1.3;margin-top:2px}
+.rows>li{display:grid;grid-template-columns:minmax(0,24%) minmax(0,1fr);gap:6px 28px;padding:20px 0;border-top:1px solid var(--line)}.rows>li>:first-child{color:var(--dim)}.rows b{font-weight:500;font-size:clamp(19px,1.55vw,23px);line-height:1.25;display:block}.rows p{color:var(--dim)}.rows li li{padding:3px 0;font-size:18px}
+.sub{margin:56px 0 14px}
+.say.big{font-size:clamp(21px,2vw,30px);line-height:1.45;color:var(--ink);max-width:30em}
+.items{margin-bottom:26px}.items article{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.2fr) auto;gap:6px 32px;align-items:start;padding:24px 0;border-top:1px solid var(--line)}.items time{color:var(--dim)}.items .say{margin:2px 0 0}
+.more{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid #3b4d49;border-radius:8px;font-weight:500;text-decoration:none;white-space:nowrap}.more:hover{border-color:var(--sig);color:var(--sig)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:26px 0 14px}.nums div{display:flex;flex-direction:column}.nums dt{font-size:clamp(28px,3.2vw,50px);letter-spacing:-.04em;line-height:1.1;white-space:nowrap}.nums dd{color:var(--dim);font-size:15px;line-height:1.4}
+.tools{color:var(--dim);font-size:15px}
+.paper{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:clamp(20px,2.4vw,34px);margin:34px 0 10px}.paper p{color:var(--dim);margin-top:8px}
+#contact{min-height:74vh;padding-bottom:40px}#contact .mail{display:block;font-size:clamp(21px,3vw,46px);letter-spacing:-.03em;margin:30px 0 16px;overflow-wrap:anywhere}#contact ul{display:flex;flex-wrap:wrap;gap:0 26px}
+@media(max-width:1000px){.items article{grid-template-columns:1fr}.items .more{justify-self:start;margin-top:10px}}
+@media(max-width:620px){.rows>li{grid-template-columns:1fr}.nums{gap:12px}.nums dd{font-size:14px}.facts{gap:18px}}
+</style>
+<main id="work" hidden></main>
+
+<style>
+#one .back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 14px;color:var(--dim)}
+#one h1:focus-visible{outline:0}#one h1{font-size:clamp(36px,4.6vw,72px)}#one .line{font-size:clamp(19px,1.6vw,24px);line-height:1.4;color:var(--dim);max-width:36em;margin:16px 0 26px}
+#one .row{display:flex;flex-wrap:wrap;gap:12px}#one .row .hear{min-height:52px}
+#one h2{font-size:clamp(25px,2.3vw,35px);margin:46px 0 4px}#one .note{color:var(--dim);font-size:15px;margin-top:12px;max-width:70ch}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,28px);margin-top:18px}
+.when{color:var(--dim);margin-top:14px}
+.tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 28px;margin-top:14px}.tech li{padding:12px 0;border-top:1px solid var(--line)}
+.sheets{display:grid;gap:14px;margin-top:18px}.sheets img{display:block;width:100%;height:auto;border-radius:6px}
+#pp:focus-visible{outline:0}
+.shots{display:flex;gap:18px;margin-top:14px}.shots img{display:block;width:calc(50% - 9px);max-width:250px;height:auto;border-radius:18px;border:1px solid #1c2826}
+.box video{display:block;width:100%;height:auto;border-radius:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px;counter-reset:s}.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;line-height:1.35}.steps li::before{content:counter(s);display:block;color:var(--sig);font-size:22px;margin-bottom:8px}
+.tests{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:6px;margin:20px 0 16px}.tests button{aspect-ratio:1;border-radius:5px;background:#2b7d5c}.tests .xfailed{background:var(--sig)}.tests .failed,.tests .error{background:none;border:2px solid #d98a78}.tests button:hover,.tests button:focus-visible,.tests .sel{outline:2px solid var(--ink);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:15px}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+#pick{min-height:3.3em;margin-top:14px;color:var(--dim)}#pick b{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:18px}.seg div{display:flex;border:1.5px solid #3b4d49;border-radius:8px;overflow:hidden}.seg button{min-height:42px;padding:0 15px;font-size:15px}.seg [aria-pressed=true]{background:var(--deep);color:var(--sig)}
+.inv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}.inv img{width:100%;height:auto;border-radius:6px;display:block}
+.inv dl div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 14px;padding:9px 0;border-top:1px solid var(--line);font-size:15.5px}.inv dt{color:var(--dim)}.inv dd{overflow-wrap:anywhere}.inv .no{color:#f0a292}.inv .no small{display:block;color:var(--dim);font-size:14px}
+.bars{margin-top:22px}.bars div{margin-top:12px}.bars span{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}.bars i{display:block;height:10px;background:#1b2624;border-radius:5px;margin-top:5px;overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:var(--w);background:#54706a}.bars .top i::before{background:var(--sig)}
+#vol{width:100%;height:clamp(220px,34vh,340px);display:block;touch-action:pan-y}#vol text{fill:var(--dim);font-size:13px}#read{min-height:1.7em;margin-bottom:8px}#read b{font-weight:500}
+.next{display:block;margin-top:70px;padding:28px 0;border-top:1px solid var(--line);text-decoration:none}.next span{color:var(--dim)}.next b{display:block;font-weight:500;font-size:clamp(24px,2.8vw,42px);letter-spacing:-.03em;line-height:1.15}.next:hover b{color:var(--sig)}
+@media(max-width:760px){.inv{grid-template-columns:1fr}.tests{grid-template-columns:repeat(9,minmax(0,1fr))}}
+</style>
+<main id="one" hidden></main>
+
+<style>
+#cv{border:1px solid var(--line);padding:0;width:min(880px,100vw);max-width:none;max-height:92vh;background:var(--panel);color:var(--ink);border-radius:14px}#cv:focus-visible{outline:0}#cv::backdrop{background:#030506d9}
+#cv>div{padding:clamp(20px,4vw,48px)}#cv header{display:flex;justify-content:space-between;gap:16px;align-items:start}#cv h2{font-size:38px}#cv h3{margin:32px 0 8px;color:var(--sig)}#cv h4{margin:16px 0 2px;font-size:17px;font-weight:600}#cv li{margin:5px 0 0 18px;list-style:disc;color:#c6d2ce}#cv time{color:var(--dim);font-size:15px}#cv .x{flex:none;min-height:44px;padding:0 18px;border:1.5px solid #3b4d49;border-radius:8px}
+</style>
+<style>
+.club{padding:26px 0;border-top:1px solid var(--line)}.club p{color:var(--dim);margin-top:8px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}.strip button{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.strip img{display:block;width:100%;height:100%;object-fit:cover}.strip button:hover{border-color:var(--sig)}.strip b{position:absolute;inset:0;display:grid;place-items:center;background:#080c0ebf;font-weight:500;font-size:28px}
+.film::after{content:"";position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:#080c0ee6;border:1.5px solid var(--sig)}.film::before{content:"";position:absolute;inset:0;margin:auto;z-index:1;width:0;height:0;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:var(--sig);translate:2px 0}
+#album{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#050809;color:var(--ink)}#album[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#album header,#album footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(4vw,16px)}#album footer{justify-content:center}#album h2{font-size:22px}#album button{min-height:46px;padding:0 20px;border:1.5px solid #3b4d49;border-radius:8px;font-weight:500}#album button:hover{border-color:var(--sig)}#count{min-width:5em;text-align:center;color:var(--dim)}
+#shot{display:grid;place-items:center;min-height:0;padding:0 max(4vw,16px)}#shot>*{display:block;max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;object-fit:contain;border-radius:8px}
+@media(max-width:620px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<dialog id="album" aria-labelledby="albumname"><header><h2 id="albumname"></h2><button id="albumclose">Close</button></header><div id="shot"></div><footer><button id="prev">Previous</button><span id="count" aria-live="polite"></span><button id="next">Next</button></footer></dialog>
+<dialog id="cv" aria-labelledby="cvh"><div>
+ <header><div><h2 id="cvh">Majd Souissi</h2><p>AI Engineer: LLM agents, RAG and production ML. Tunis / Sfax, Tunisia</p></div><button class="x" id="cvclose">Close</button></header>
+ <a class="go" style="margin-top:20px" href="cv/Majd_Souissi_CV.pdf" download="Majd_Souissi_CV.pdf">Download the PDF</a>
+ <h3>Experience</h3>
+ <h4>AI Engineer Intern (PFE), Bourse des Crédits</h4><time>Feb 2026 to Jun 2026</time>
+ <ul><li>Built a hybrid engine (Gradient Boosting, SHAP) that scores clients (R² 0.82) and ranks loan offers (R² 0.89) on a 20% held-out test set, using 5,010 synthetic profiles and 25,980 offers.</li><li>Turned SHAP values into French explanations with a local Qwen 2.5 model (Ollama), each one validated by an LLM judge and compliant with GDPR / INPDP.</li><li>Deployed it as a microservice (FastAPI, Docker) with MLflow tracking and rule-triggered retraining.</li></ul>
+ <h4>AI Research Intern, Data Engineering &amp; Semantics Research Unit</h4><time>Aug 2025 to Sep 2025</time>
+ <ul><li>Built a real-time video search pipeline: motion detection and keyframe extraction, streamed through Apache Kafka into FAISS vector indexes for low-latency semantic search.</li><li>Benchmarked quantized vision-language models on a Tesla T4: Qwen-VL 2.5 7B reached 76.4% accuracy (71.8% for LLaVA-NeXT 7B), and SmolVLM 2.2B ran at 1.8x higher throughput.</li></ul>
+ <h4>Deep Learning Research Intern, LaRINa Research Laboratory</h4><time>Jun 2025 to Aug 2025</time>
+ <ul><li>Built and shipped AlmBark ID, an app that identifies almond tree varieties from bark photos, on Android (Flutter, PyTorch Lite, about 2 s per photo) and Windows (TensorFlow Lite).</li><li>Audited the CNN with Grad-CAM, LIME and Integrated Gradients on 567 images, to check that it relies on bark texture and not on the background.</li></ul>
+ <h3>Projects</h3>
+ <h4><a href="https://github.com/MajdSouissi/autonomous-api-testing-agent">Autonomous API testing agent</a></h4><time>2026</time>
+ <ul><li>Built a closed-loop agent (LangGraph, Qwen 2.5 Coder) that reads an OpenAPI schema, then writes and runs pytest and Playwright tests in a Docker sandbox.</li><li>Its AST-guided repair of failed tests raised the pass rate from 64.7% to 82.4% (34 tests) and isolated 2 server defects.</li></ul>
+ <h4><a href="https://github.com/MajdSouissi/bilingual-doc-extractor">Arabic and French invoice extraction</a></h4><time>2026</time>
+ <ul><li>Built a service that returns schema-validated JSON, with human review of doubtful cases (FastAPI, SQLite, Streamlit, Docker) and 51 tests in CI.</li><li>Compared PaddleOCR + Qwen 2.5 with Qwen2.5-VL over 80 runs: 80.0% vs 74.2% accuracy on clean invoices, 57.5% vs 55.8% on degraded ones, at half the latency (13 s vs 28 s).</li></ul>
+ <h4><a href="https://github.com/MajdSouissi/arima-garch-vs-lstm-sp500">Master's thesis: S&amp;P 500 volatility forecasting</a></h4><time>2026</time>
+ <ul><li>Built a leakage-free pipeline on 6,537 daily returns (2000 to 2026) comparing LSTM and GARCH models.</li><li>Diebold-Mariano tests: LSTM beat GARCH(1,1) on QLIKE loss (p &lt; 0.001) and matched GJR-GARCH, which stayed more accurate on squared error.</li></ul>
+ <h3>Education</h3>
+ <ul><li>M.Sc. by Research in Data Science, National Higher Engineering School of Tunis (ENSIT), Sep 2025 to Oct 2026</li><li>National Engineering Degree in Applied Mathematics and Modeling, ENSIT, Sep 2023 to Jun 2026</li></ul>
+ <h3>Skills</h3>
+ <ul><li><b>LLMs and agents:</b> LangGraph, LangChain, multi-agent workflows, tool calling, structured outputs, MCP, multimodal RAG, FAISS, LLM evaluation, Ollama, VLMs</li><li><b>Machine learning:</b> PyTorch, TensorFlow, Scikit-learn, Transformers, CNNs, LSTM, diffusion models, GANs, SHAP, LIME, Grad-CAM</li><li><b>Backend and MLOps:</b> Python, FastAPI, REST APIs, Docker, CI/CD, Git, MLflow, Kafka, PostgreSQL, MongoDB, SQLite, pytest, Playwright, JavaScript, C/C++, Flutter</li><li><b>Languages:</b> Arabic (native), French (fluent), English (fluent, TOEIC 930)</li></ul>
+ <h3>Certifications and publication</h3>
+ <ul><li>NVIDIA-Certified Associate: Generative AI Multimodal</li><li>NVIDIA DLI: Building RAG Agents with LLMs, Deploying RAG Pipelines for Production at Scale, Rapid Application Development with LLMs, Generative AI with Diffusion Models</li><li>Microsoft Azure: AI Fundamentals (AI-900), Data Fundamentals (DP-900)</li><li>Co-author: <a href="https://www.researchgate.net/publication/399465609_AlmBark-ID_Enhancing_almond_tree_variety_identification_via_wavelet_transform-based_image_augmentation">AlmBark ID: Enhancing Almond Tree Variety Identification via Wavelet Transform-Based Image Augmentation</a>, OCTA 2025, Tunis</li></ul>
+</div></dialog>
+<div id="load"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body></html>
