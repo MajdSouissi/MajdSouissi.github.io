@@ -1,38 +1,47 @@
-// Majd's avatar: breathing, looking around, nodding, blinking, smiling and lip movement.
-// The model has separate Head and Polo parts and face shapes: open, wide, round, smile, teeth, press, brow, Blink. The voice timing comes from voice.js.
+// Majd's portrait: his own photo drawn with 68,000 points of light. It breathes, looks around, nods, blinks and moves its lips.
+// portrait.bin holds one record of 12 bytes per point: place, depth, how much it moves with the jaw, eye, head, and colour. The voice timing comes from voice.js.
 import * as THREE from 'three';
 import { VOICE } from './voice.js';
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-const SIZE = 1.6, PIVOT = new THREE.Vector3(0, -1.0, -.12); // the head turns around the neck
+const PX = .00085, TINT = 0; // size of one photo pixel. TINT: 1 is all green light, 0 is the natural colours of the photo
+
+const VERT = `attribute vec4 a; attribute vec4 rgb; attribute float d; uniform float t, v, px, open, wide, blink, tint, br; uniform vec3 turn; uniform float back; varying vec4 c;
+void main(){
+  float jaw = a.x, eye = a.y, head = a.z, rnd = a.w; vec3 p = vec3(position.xy, d*PX/.6);
+  float side = (p.x-MOUTHX)/(54.*PX), near = exp(-side*side*.9)*smoothstep(.0,.25,abs(jaw));
+  p.y -= jaw*open*30.*PX; p.x += (p.x-MOUTHX)*near*wide*.16;
+  vec3 n = vec3(CX, NECKY, 0.); vec3 q = p-n; float cy = cos(turn.y), sy = sin(turn.y), cx = cos(turn.x), sx = sin(turn.x), cz = cos(turn.z), sz = sin(turn.z);
+  q = vec3(cy*q.x+sy*q.z, q.y, -sy*q.x+cy*q.z); q = vec3(q.x, cx*q.y-sx*q.z, sx*q.y+cx*q.z); q = vec3(cz*q.x-sz*q.y, sz*q.x+cz*q.y, q.z); p = mix(p, q+n, head); p.y += br*.0035;
+  vec3 k = rgb.rgb; float L = dot(k, vec3(.3,.59,.11)); k = mix(k, vec3(.36,.24,.19), eye*blink); L = mix(L, .25, eye*blink);
+  float body = 1.-head, low = smoothstep(.98,1.30,p.y), loose = step(.9965,rnd);
+  float lit = pow(clamp((L-.03)/.92,0.,1.), .80)*mix(1.,.46,body)*(1.+.12*smoothstep(.97,1.,sin(p.y*7.-t*.9)));
+  vec3 g = mix(vec3(.02,.26,.22), vec3(.36,.95,.67), smoothstep(.04,.62,lit)); g = mix(g, vec3(.92,1.,.97), smoothstep(.66,1.12,lit));
+  c = vec4(mix(pow(k,vec3(.84))*mix(.98,.56,body)+.02, g, tint), clamp(.20+1.1*lit,0.,1.)*low*(.88+.12*sin(t*2.+rnd*40.)));
+  p.xy += loose*vec2(sin(rnd*9e3+t*.5), cos(rnd*7e3+t*.4))*(.012+.05*v); p.z += loose*.05;
+  vec4 m = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*m; gl_PointSize = px*(1.25+.55*fract(rnd*57.)+.75*lit+body*.5); if (back > .5) { gl_PointSize = px*13.; gl_Position.z += .02*gl_Position.w; c = vec4(.031,.047,.055, smoothstep(1.02,1.22,p.y)); } }`;
+const FRAG = `varying vec4 c; void main(){ float d = length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor = vec4(c.rgb, c.a*smoothstep(.5,.22,d)); }`;
 
 export class Avatar {
-  constructor(gltf) {
-    this.root = new THREE.Group(); this.root.add(gltf.scene); gltf.scene.scale.setScalar(SIZE); gltf.scene.position.y = 1.90 - .124 * SIZE; this.b = {}; this.faces = [];
-    gltf.scene.traverse(o => {
-      this.b[o.name] = o; if (!o.isMesh) return; const inside = /Mouth|Teeth|Tongue/.test(o.name); o.frustumCulled = false;
-      o.castShadow = !inside && !/Eyelids/.test(o.name); o.receiveShadow = !inside && !/Skin|Eyelids|Auricles/.test(o.name);
-      if (/Skin|Eyelids|Auricles/.test(o.name)) { o.material.envMapIntensity = .45; o.material.roughness = 1; } if (/Eyelids/.test(o.name)) o.material.color.setScalar(1.3); if (/Teeth/.test(o.name)) o.material.color.setScalar(.82);
-      if (o.morphTargetDictionary) this.faces.push(o);
-    });
-    this.head = this.b.Head; this.polo = this.b.Polo; this.h0 = this.head.position.clone(); this.p0 = this.polo.rotation.y; this.w = {}; this.g = {};
-    this.look = { x: 0, y: 0 }; this.at = { x: 0, y: 0 }; this.turn = 0; this.t = 0; this.blink = 2; this.nod = 0; this.hello = 0; this.tilt = 0; this.tiltTo = 0; this.nextMove = 0; this.mood = .6; this.talking = false; this.mouth = '_'; this.loud = 0;
+  constructor(buffer) {
+    const V = new DataView(buffer), n = V.byteLength / 12, pos = new Float32Array(n * 3), d = new Float32Array(n), a = new Float32Array(n * 4), rgb = new Uint8Array(n * 4), X = x => (x - 600) * PX, Y = y => 1.93 - (y - 55) * PX;
+    for (let i = 0; i < n; i++) { const o = i * 12, B = k => V.getUint8(o + k); pos.set([X(V.getUint16(o, true) / 40), Y(V.getUint16(o + 2, true) / 40), 0], i * 3); d[i] = V.getInt8(o + 4); a.set([V.getInt8(o + 5) / 120, B(6) / 255, B(7) / 255, B(11) / 255], i * 4); rgb.set([B(8), B(9), B(10), 255], i * 4); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('d', new THREE.BufferAttribute(d, 1)); g.setAttribute('a', new THREE.BufferAttribute(a, 4)); g.setAttribute('rgb', new THREE.BufferAttribute(rgb, 4, true));
+    this.holo = {}; for (const [k, v] of Object.entries({ t: 0, v: 0, px: 1, open: 0, wide: 0, blink: 0, tint: TINT, br: 0, turn: new THREE.Vector3() })) this.holo[k] = { value: v };
+    const f = x => x.toFixed(6), dots = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...this.holo, back: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG, defines: { PX: f(PX), CX: f(X(645)), NECKY: f(Y(620)), MOUTHX: f(X(652.7)) } })); dots.frustumCulled = false; dots.renderOrder = 2;
+    const few = g.clone(); few.setDrawRange(0, n / 5 | 0); const shade = new THREE.Points(few, dots.material.clone()); shade.material.uniforms = { ...this.holo, back: { value: 1 } }; shade.frustumCulled = false; shade.renderOrder = 1; // a dark shape behind him, so that the background points don't show through
+    this.root = new THREE.Group(); this.root.add(shade, dots); this.g = {}; this.look = { x: 0, y: 0 }; this.at = { x: 0, y: 0 }; this.turn = 0; this.t = 0; this.blink = 2; this.nod = 0; this.hello = 0; this.tilt = 0; this.tiltTo = 0; this.nextMove = 0; this.mood = .6; this.talking = false; this.mouth = '_'; this.loud = 0;
   }
-  greet() { this.hello = 1; }  // a friendly nod with a big smile
+  greet() { this.hello = 1; }  // a friendly nod
   gesture() { this.nod = 1; }
   update(dt) {
-    dt = Math.min(dt, .1); const t = this.t += dt, g = this.g, w = this.w, k = (n, v, s = 20) => g[n] = damp(g[n] || 0, v, s, dt);
-    if (this.talking && t > this.nextMove) { this.tiltTo = (Math.random() - .5) * .16; this.nod = .5 + Math.random() * .5; this.nextMove = t + 1.2 + Math.random() * 1.6; } if (!this.talking) this.tiltTo = Math.sin(t * .4) * .025;
-    this.nod = damp(this.nod, 0, 3.2, dt); this.hello = Math.max(0, this.hello - dt / 2.4); this.tilt = damp(this.tilt, this.tiltTo, 3, dt); this.look.x = damp(this.look.x, this.at.x, 4, dt); this.look.y = damp(this.look.y, this.at.y, 4, dt);
-    const { x, y } = this.look, on = this.talking ? 1 : 0, hi = Math.sin(this.hello * Math.PI) * Math.sin(this.hello * Math.PI * 4) * .13;
-    const rx = Math.max(-.16, Math.min(.2, y * .3)) + Math.sin(t * 1.9) * .016 * on + Math.sin(this.nod * 3.1) * .055 + hi + Math.sin(t * 1.5) * .006, ry = Math.max(-.42, Math.min(.42, x * .5)) + Math.sin(t * .9) * (.018 + .03 * on);
-    this.head.rotation.set(rx, ry, this.tilt); this.head.position.copy(PIVOT).applyEuler(this.head.rotation).negate().add(PIVOT).add(this.h0);
-    const br = Math.sin(t * 1.5); this.head.position.y += br * .012; this.polo.scale.set(1 + br * .004, 1 + br * .003, 1 + br * .012); this.polo.rotation.set(0, this.p0 + x * .05 + Math.sin(t * .7) * .012, this.tilt * .10);
-    this.heading = damp(this.heading ?? this.turn, this.turn, 4, dt); this.root.rotation.y = this.heading; this.root.rotation.z = Math.sin(t * .55) * .004;
+    dt = Math.min(dt, .1); const t = this.t += dt, g = this.g, h = this.holo, on = this.talking ? 1 : 0, k = (n, v, s) => g[n] = damp(g[n] || 0, v, s, dt);
+    if (this.talking && t > this.nextMove) { this.tiltTo = (Math.random() - .5) * .09; this.nod = .5 + Math.random() * .5; this.nextMove = t + 1.2 + Math.random() * 1.6; } if (!this.talking) this.tiltTo = Math.sin(t * .4) * .012;
+    this.nod = damp(this.nod, 0, 3.2, dt); this.hello = Math.max(0, this.hello - dt / 2.4); this.tilt = damp(this.tilt, this.tiltTo, 3, dt); this.look.x = damp(this.look.x, this.at.x, 4, dt); this.look.y = damp(this.look.y, this.at.y, 4, dt); this.heading = damp(this.heading ?? this.turn, this.turn, 4, dt);
+    const hi = Math.sin(this.hello * Math.PI) * Math.sin(this.hello * Math.PI * 4) * .07;
+    h.turn.value.set(Math.max(-.09, Math.min(.11, this.look.y * .2)) + Math.sin(this.nod * 3.1) * .04 + hi + Math.sin(t * 1.9) * .010 * on, Math.max(-.26, Math.min(.26, this.look.x * .34 + this.heading * .3)) + Math.sin(t * .9) * (.018 + .02 * on), this.tilt);
     this.blink -= dt; if (this.blink < -.18) this.blink = 1.8 + Math.random() * 3.4;
-    const m = SHAPE[this.mouth] || SHAPE._, L = on ? .35 + .65 * this.loud : 0, smile = Math.min(1, (on ? this.mood * .45 : this.mood) + this.hello * .5);
-    k('open', (m.open || 0) * L, 24); k('wide', (m.wide || 0) * on); k('round', (m.round || 0) * on); k('teeth', (m.teeth || 0) * on); k('press', (m.press || 0) * on); k('smile', smile, 5); k('brow', (on ? .12 + .3 * Math.max(0, Math.sin(t * 1.7)) : .04) + this.nod * .3 + this.hello * .5, 7);
-    w.open = g.open * .82; w.wide = g.wide * .7; w.round = g.round * .75; w.teeth = g.teeth * .6; w.press = g.press * .8; w.smile = g.smile; w.brow = g.brow; w.Blink = this.blink < 0 ? Math.sin(-this.blink / .18 * Math.PI) : 0;
-    for (const o of this.faces) for (const n in w) { const i = o.morphTargetDictionary[n]; if (i !== undefined) o.morphTargetInfluences[i] = w[n]; }
+    const m = SHAPE[this.mouth] || SHAPE._, L = on ? .35 + .65 * this.loud : 0; h.open.value = k('open', (m.open || 0) * L, 24); h.wide.value = k('wide', ((m.wide || 0) - (m.round || 0) * .9) * on, 18);
+    h.blink.value = this.blink < 0 ? Math.sin(-this.blink / .18 * Math.PI) : 0; h.br.value = Math.sin(t * 1.5); h.t.value = t; this.root.rotation.y = this.heading * .35 + this.look.x * .05;
   }
 }
 

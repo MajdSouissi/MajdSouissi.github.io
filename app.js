@@ -1,13 +1,10 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Avatar, Speaker } from './avatar.js';
 import { SITE, ABOUT, WORK, PROJECTS, SCHOOL, CLUBS, SKILLS, CERTS, CONTACT } from './content.js';
 import { TESTS, FIELDS, INVOICES, VOL } from './results.js';
 
 const $ = id => document.getElementById(id), body = document.body, all = q => [...document.querySelectorAll(q)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const MODEL_BYTES = 1681676; // for the loading bar
 const speaker = new Speaker(); let avatar, cloud, view = 'home', tour = false;
 const mail = 'majdsouissi625@gmail.com', git = 'https://github.com/MajdSouissi', inn = 'https://www.linkedin.com/in/majd-souissi';
 
@@ -23,7 +20,7 @@ const SECTIONS = [
   ['education', 'Education', 'Education', rows(SCHOOL.rows.map(([y, d, s]) => `<li><span>${y}</span><div><b>${d}</b><p>${s}</p></div></li>`).join('')) + lines('education', SCHOOL.say) + hear('education')],
   ['skills', 'Skills', 'Skills', rows(SKILLS.rows.map(([n, l]) => `<li><span>${n}</span><div>${l}</div></li>`).join('')) + lines('skills', SKILLS.say) + hear('skills')],
   ['certifications', 'Certifications', 'Certifications', rows(CERTS.rows.map(([n, l]) => `<li><span>${n}</span><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></li>`).join('')) + `<div class="paper"><h3>${CERTS.paper[0]}</h3><p>${CERTS.paper[1]}</p></div>` + lines('certifications', CERTS.say) + hear('certifications')],
-  ['activities', 'Activities', 'Extracurricular activities', CLUBS.map((c, n) => `<article class="club"><h3>${c.name}</h3><p>${c.text}</p><div class="strip">${c.album.slice(0, 4).map(([f, w, h, t, still], i) => { const more = i === 3 && c.album.length > 4 ? c.album.length - 3 : 0; return `<button data-c="${n}" data-i="${i}" class="${still ? 'film' : ''}" aria-label="${more ? `See ${more} more` : `Open: ${t}`}"><img src="${still || f}" alt="" loading="lazy">${more ? `<b>+${more}</b>` : ''}</button>`; }).join('')}</div></article>`).join('')],
+  ['activities', 'Activities', 'Extracurricular activities', CLUBS.map((c, n) => `<article class="club"><header><img src="${c.logo}" alt="${c.name} logo"><div><h3>${c.name}</h3><p>${c.text}</p></div></header><div class="strip">${c.album.slice(0, 4).map(([f, w, h, t, still], i) => { const more = i === 3 && c.album.length > 4 ? c.album.length - 3 : 0; return `<button data-c="${n}" data-i="${i}" class="${still ? 'film' : ''}" aria-label="${more ? `See ${more} more` : `Open: ${t}`}"><img src="${still || f}" alt="" loading="lazy">${more ? `<b>+${more}</b>` : ''}</button>`; }).join('')}</div></article>`).join('')],
   ['contact', 'Contact', "Let's talk", lines('contact', CONTACT.say, 'lead') + hear('contact') + `<a class="mail" href="mailto:${mail}">${mail}</a><ul><li><button class="ln" id="copy">Copy email</button></li><li><a class="ln" href="${inn}">LinkedIn</a></li><li><a class="ln" href="${git}">GitHub</a></li></ul>`]
 ];
 $('menu').innerHTML = SECTIONS.map(s => `<a href="#${s[0]}">${s[1]}</a>`).join('');
@@ -128,7 +125,7 @@ addEventListener('hashchange', route); addEventListener('scroll', chapter, { pas
 let renderer, scene, W = 1, H = 1, k = 0, kGoal = 0; const cam = new THREE.PerspectiveCamera(20, 1, .1, 30), mouse = { x: 0, y: 0 }, tall = () => innerWidth <= innerHeight;
 function resize() { if (!renderer) return; const c = $('stage'); W = c.clientWidth; H = c.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); frameCam(); }
 // [centre of his space, half its width, in shares of the screen width; top and least height of the view; half the width he needs, in metres]
-const ROOM = { wide: [[.75, .23, 1.98, 1.36, .50], [.165, .165, 1.98, 1.10, .40]], tall: [[.5, .5, 1.96, .80, .50], [.5, .5, 1.94, .64, .40]] };
+const ROOM = { wide: [[.75, .23, 1.98, .92, .43], [.165, .165, 1.97, .90, .38]], tall: [[.5, .5, 1.965, .70, .43], [.5, .5, 1.96, .56, .36]] };
 function frameCam() {
   const S = ROOM[tall() ? 'tall' : 'wide'], e = k * k * (3 - 2 * k), [x, half, top, min, need] = S[0].map((v, i) => v + (S[1][i] - v) * e), pad = !tall() ? e * 68 : 0;
   const span = Math.max(min, need * H / (half * W)) , hi = top + (pad + (tall() ? 0 : 20)) / H * span, z = 5.2; cam.fov = 2 * Math.atan(span / 2 / z) * 180 / Math.PI; cam.aspect = W / H; cam.position.set(0, hi - span / 2, z); cam.setViewOffset(W, H, (.5 - x) * W, 0, W, H); cam.updateProjectionMatrix();
@@ -141,13 +138,13 @@ function makeCloud() {
       void main(){ vec3 p = position; float w = sin(p.x*3.1+t*.7)*sin(p.y*2.7-t*.5)*sin(p.z*3.3+t*.6); float r = 1. + w*(.10+.30*v) + (a>.93 ? .10*a : 0.);
         vec4 q = modelViewMatrix*vec4(p*r,1.); gl_Position = projectionMatrix*q; float front = smoothstep(-1.,1.,(modelViewMatrix*vec4(p,0.)).z); s = (.24+.76*(1.-front))*(.45+.55*sin(t*.9+a*40.)*.5+.3) + .25*v; gl_PointSize = px*(1.4+2.2*a); }`,
     fragmentShader: `varying float s; void main(){ float d = length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor = vec4(.36,.95,.67, s*smoothstep(.5,.2,d)); }` });
-  const c = new THREE.Points(g, m); c.position.set(0, 1.48, -.75); return c;
+  const c = new THREE.Points(g, m); c.position.set(0, 1.60, -.6); return c;
 }
 let volume = 0;
 function frame(dt) {
   if (Math.abs(k - kGoal) > .001) { k += Math.sign(kGoal - k) * Math.min(Math.abs(kGoal - k), dt / .9); frameCam(); }
   if (avatar) { const g = performance.now() < glanceEnd; avatar.at = view === 'home' ? { x: Math.max(-.5, mouse.x * .5), y: mouse.y * .25 } : g && !tall() ? { x: .7, y: .05 } : { x: .04 + mouse.x * .1, y: mouse.y * .1 }; avatar.update(dt); volume += ((avatar.talking ? avatar.loud : 0) - volume) * Math.min(1, dt * 10); }
-  if (cloud) { const u = cloud.material.uniforms; if (!calm) { u.t.value += dt; cloud.rotation.y += dt * .07; } u.v.value = volume; u.px.value = renderer.getPixelRatio() * Math.max(1, H / 620); const s = .60 - .19 * k; cloud.scale.setScalar(s); }
+  if (cloud) { const u = cloud.material.uniforms; if (!calm) { u.t.value += dt; cloud.rotation.y += dt * .07; } u.v.value = volume; u.px.value = renderer.getPixelRatio() * Math.max(1, H / 620); avatar && (avatar.holo.px.value = u.px.value, avatar.holo.v.value = volume); const s = .46 - .10 * k; cloud.scale.setScalar(s); }
   renderer.render(scene, cam);
 }
 addEventListener('pointermove', e => { const x = tall() ? .5 : view === 'home' ? .75 : .165; mouse.x = Math.max(-1, Math.min(1, (e.clientX / innerWidth - x) * 1.8)); mouse.y = Math.max(-1, Math.min(1, (e.clientY / innerHeight - .3) * 1.4)); });
@@ -158,8 +155,8 @@ async function start() {
   const key = new THREE.DirectionalLight('#fff0e0', 2.0), rim = new THREE.DirectionalLight('#bff7dc', 2.0), rim2 = new THREE.DirectionalLight('#dff5ee', 1.1), fill = new THREE.DirectionalLight('#fff6ee', 1.15); fill.position.set(.9, 1.35, 4); scene.add(fill); key.position.set(-1.6, 3, 3); rim.position.set(2.2, 2.2, -2.2); rim2.position.set(-2.4, 2, -2);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0003; key.shadow.normalBias = .004; key.shadow.radius = 4; Object.assign(key.shadow.camera, { left: -.9, right: .9, top: .9, bottom: -1.1, near: .5, far: 9 }); key.target.position.set(0, 1.35, 0); scene.add(key, key.target, rim, rim2);
   cloud = makeCloud(); scene.add(cloud); resize(); addEventListener('resize', () => { resize(); chapter(); });
-  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('majd.glb', e => $('load').style.width = Math.min(100, e.loaded / (MODEL_BYTES || e.total || 3e6) * 100) + '%');
-  avatar = speaker.av = new Avatar(g); scene.add(avatar.root); $('load').remove(); setView(view, true);
+  $('load').style.width = '40%'; const file = await fetch('portrait.bin'); if (!file.ok) throw new Error('portrait.bin: ' + file.status);
+  avatar = speaker.av = new Avatar(await file.arrayBuffer()); scene.add(avatar.root); $('load').remove(); setView(view, true);
   if (view === 'home') { avatar.greet(); avatar.mood = .9; setTimeout(() => avatar.mood = .6, 3000); }
   const clock = new THREE.Clock(); window.site = { frame, avatar, speaker, cam, THREE }; const loop = () => { frame(clock.getDelta()); requestAnimationFrame(loop); }; window.__still ? frame(0) : loop(); document.documentElement.dataset.ready = 1;
 }

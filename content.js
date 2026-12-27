@@ -33,7 +33,7 @@ export const PROJECTS = [
     steps: ['Read the API description', 'Plan the tests', 'Write unit and browser tests', 'Run them in Docker', 'Decide who is wrong', 'Repair the test or report the bug'] },
   { id: 'invoice-extraction', name: 'Arabic and French invoice extraction', when: '2026', line: "A service that turns Arabic and French invoices into checked, structured data.", code: 'https://github.com/MajdSouissi/bilingual-doc-extractor', video: '', demo: 'invoice', tech: ['PaddleOCR', 'Qwen 2.5 3B', 'Qwen2.5-VL 3B', 'Pydantic validation', 'Human review', 'FastAPI', 'Streamlit', 'SQLite', 'Docker'], nums: [["80.0%", "accuracy on clean invoices"], ["57.5%", "accuracy on degraded photos"], ["~13 s", "per invoice, against 28 s for the vision model"]],
     parts: [['The problem', ["A Tunisian invoice can mix Arabic and French on the same page, and a phone photo makes it even harder to read."]],
-      ['How it works', ["The service reads the invoice and returns structured data. Then simple rules check the arithmetic, the date, and the tax number.", "If the confidence is low, or a check fails, a person reviews it before it's accepted.", "I compared two ways of reading. The first extracts the text, then a small language model organizes it. The second gives the image directly to a vision model."]],
+      ['How it works', ["The service reads the invoice and returns structured data. Then simple rules check the arithmetic, the date, and the tax number.", "The rules follow Tunisian invoices, so they include discounts, the FODEC levy, and the stamp duty.", "If the confidence is low, or a check fails, a person reviews it before it's accepted.", "I compared two ways of reading. The first extracts the text, then a small language model organizes it. The second gives the image directly to a vision model."]],
       ['What came out', ["I tested both on 20 synthetic invoices, clean and degraded, for a total of 80 runs on a laptop graphics card.", "Extracting the text first was more accurate, 80 percent against 74.2 on clean invoices, and about twice as fast.", "Degraded photos are still hard: accuracy drops to 57.5 percent. But the checks caught every faulty invoice I had planted."]]],
     steps: ['Read the image', 'Structure the fields', 'Check math, date and tax number', 'Approve, or send to a person'] },
   { id: 'volatility-thesis', name: 'LSTM against GARCH on the S&P 500', when: '2026', line: "My master's thesis: can a neural network forecast market volatility better than statistics?", code: 'https://github.com/MajdSouissi/arima-garch-vs-lstm-sp500', paper: 9, demo: 'vol', tech: ['LSTM', 'GARCH and GJR-GARCH', 'Student-t errors', 'Diebold-Mariano tests', 'QLIKE loss', 'Chronological split', 'PyTorch'], nums: [["1.577", "QLIKE of the LSTM, lower is better"], ["1.594", "QLIKE of GJR-GARCH"], ["906", "unseen days in the test"]],
@@ -50,7 +50,7 @@ export const SCHOOL = { say: ["I studied at ENSIT, the National Higher Engineeri
   rows: [['2025 to 2026', 'M.Sc. by Research in Data Science', 'ENSIT, National Higher Engineering School of Tunis'], ['2023 to 2026', 'National Engineering Degree in Applied Mathematics and Modeling', 'ENSIT, National Higher Engineering School of Tunis']] };
 // album: [file, width, height, what it shows]. An .mp4 also needs a picture for its thumbnail, as a fifth value.
 export const CLUBS = [
-  { name: 'NERDATA ENSIT', text: 'Marketing manager. Data science and AI workshops, training for more than 50 members.', album: [
+  { name: 'NERDATA ENSIT', logo: 'img/logo-nerdata.svg', text: 'Marketing manager. Data science and AI workshops, training for more than 50 members.', album: [
     ['img/club-nerdata-1.webp', 1280, 960, 'The NERDATA team in front of the club banner'],
     ['img/club-nerdata-2.webp', 720, 534, 'The team behind the big NERDATA letters'],
     ['img/club-nerdata-3.webp', 720, 596, 'Working together around the laptops at a workshop'],
@@ -67,9 +67,9 @@ export const CLUBS = [
     ['img/club-nerdata-14.webp', 720, 596, 'Next to the poster for Data Science from Scratch'],
     ['img/club-nerdata-15.webp', 720, 600, 'At the laptop during DataFest'],
     ['img/club-nerdata-16.webp', 720, 714, 'In the DataFest photo frame']] },
-  { name: 'Vanguard Chess ENSIT', text: 'Media manager, 2023 to 2024. Tournaments and the ENSIT Gambit 1.0 event.', album: [
+  { name: 'Vanguard Chess ENSIT', logo: 'img/logo-vanguard.webp', text: 'Media manager, 2023 to 2024. Tournaments and the ENSIT Gambit 1.0 event.', album: [
     ['img/club-chess-1.webp', 206, 206, 'Chess boards, players and the event poster']] },
-  { name: 'ENSIT Geeks hackathons', text: 'Logistics manager, 2023 to 2024.', album: [
+  { name: 'ENSIT Geeks hackathons', logo: 'img/logo-geeks.svg', text: 'Logistics manager, 2023 to 2024.', album: [
     ['img/club-geeks-1.webp', 720, 604, 'Working on laptops at Geeks Hack 4.0'],
     ['img/club-geeks-2.webp', 720, 604, 'Participants in the lecture hall at Geeks Hack 4.0'],
     ['img/club-geeks-3.webp', 720, 960, 'The Code Note, the notebook of Geeks Hack 4.0']] }
