@@ -157,7 +157,7 @@ async function start() {
   cloud = makeCloud(); scene.add(cloud); resize(); addEventListener('resize', () => { resize(); chapter(); });
   $('load').style.width = '40%'; const file = await fetch('portrait.bin'); if (!file.ok) throw new Error('portrait.bin: ' + file.status);
   avatar = speaker.av = new Avatar(await file.arrayBuffer()); scene.add(avatar.root); $('load').remove(); setView(view, true);
-  if (view === 'home') { avatar.greet(); avatar.mood = .9; setTimeout(() => avatar.mood = .6, 3000); }
+  if (!calm) avatar.reveal?.(view === 'home' ? 4.6 : 1.8, view === 'home'); // the points gather into his portrait
   const clock = new THREE.Clock(); window.site = { frame, avatar, speaker, cam, THREE }; const loop = () => { frame(clock.getDelta()); requestAnimationFrame(loop); }; window.__still ? frame(0) : loop(); document.documentElement.dataset.ready = 1;
 }
 start().catch(e => { console.error(e); $('load')?.remove(); });
